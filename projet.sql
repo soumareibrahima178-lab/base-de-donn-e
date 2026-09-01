@@ -19,7 +19,7 @@ CREATE table entreprise(
     email varchar(50) NOT NULL
 );
 
--- creation de la table offre 
+-- creation de la table offre  
 CREATE TABLE offre (
     id_offre INTEGER PRIMARY KEY AUTOINCREMENT,
     titre VARCHAR(150) NOT NULL,
@@ -395,4 +395,59 @@ CREATE INDEX IF NOT EXISTS idx_candidature_candidat_id
 ON candidature(candidat_id);
 
 
+-- ==============================
+-- DONNEES DES PERMISSIONS
+-- ==============================
 
+CREATE TABLE IF NOT EXISTS utilisateur (
+    id_utilisateur INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom_utilisateur TEXT NOT NULL UNIQUE,
+    mot_de_passe TEXT NOT NULL,
+    role TEXT NOT NULL
+);
+
+-- Création des utilisateurs
+INSERT INTO utilisateur (nom_utilisateur, mot_de_passe, role)
+VALUES
+('admin', 'admin123', 'ADMIN'),
+('recruteur', 'recruteur123', 'RECRUTEUR'),
+('readonly', '0000', 'LECTURE');
+
+SELECT * FROM utilisateur;
+
+CREATE TABLE IF NOT EXISTS permission (
+    id_permission INTEGER PRIMARY KEY AUTOINCREMENT,
+    role TEXT NOT NULL,
+    table_cible TEXT NOT NULL,
+    peut_lire INTEGER DEFAULT 0,
+    peut_ajouter INTEGER DEFAULT 0,
+    peut_modifier INTEGER DEFAULT 0,
+    peut_supprimer INTEGER DEFAULT 0
+);
+
+INSERT INTO permission
+(role, table_cible, peut_lire, peut_ajouter, peut_modifier, peut_supprimer)
+VALUES
+('ADMIN', 'candidat', 1, 1, 1, 1),
+('ADMIN', 'entreprise', 1, 1, 1, 1),
+('ADMIN', 'offre', 1, 1, 1, 1),
+('ADMIN', 'candidature', 1, 1, 1, 1),
+
+('RECRUTEUR', 'candidat', 1, 1, 1, 0),
+('RECRUTEUR', 'entreprise', 1, 0, 0, 0),
+('RECRUTEUR', 'offre', 1, 1, 1, 0),
+('RECRUTEUR', 'candidature', 1, 1, 1, 0),
+
+('LECTURE', 'candidat', 1, 0, 0, 0),
+('LECTURE', 'entreprise', 1, 0, 0, 0),
+('LECTURE', 'offre', 1, 0, 0, 0),
+('LECTURE', 'candidature', 1, 0, 0, 0);
+
+SELECT *
+FROM permission
+ORDER BY role, table_cible;
+
+
+SELECT *
+FROM permission
+WHERE role = 'LECTURE';
